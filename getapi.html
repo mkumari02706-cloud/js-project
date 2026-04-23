@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cat Facts</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      margin-top: 50px;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #fact {
+      margin-top: 20px;
+      font-size: 18px;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🐱 Cat Facts</h1>
+  <button id="btn">Get Fact</button>
+  <p id="fact">Click the button to see a fact!</p>
+
+  <script>
+    const URL = "https://catfact.ninja/docs?api-docs.json";
+    const factPara = document.querySelector("#fact");
+    const btn = document.querySelector("#btn");
+
+    const getFacts = async () => {
+      factPara.innerText = "Loading...";
+
+      try {
+        let response = await fetch(URL);
+        let data = await response.json();
+
+        const randomIndex = Math.floor(Math.random() * data.length);
+        factPara.innerText = data[randomIndex].text;
+      } catch (error) {
+        factPara.innerText = "Failed to load fact 😢";
+        console.log(error);
+      }
+    };
+
+    btn.addEventListener("click", getFacts);
+  </script>
+
+</body>
+</html>

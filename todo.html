@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ToDo App</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body>
+
+<!-- ✅ NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">📝 ToDo App</a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">My Tasks</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Completed</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ✅ FORM -->
+<div class="container my-4">
+  <h2>To-Do List</h2>
+
+  <div class="mb-3">
+    <label class="form-label">Title</label>
+    <input type="text" class="form-control" id="title">
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label">Description</label>
+    <textarea class="form-control" id="description"></textarea>
+  </div>
+
+  <button type="button" id="add" class="btn btn-primary">Add to list</button>
+  <button type="button" class="btn btn-danger" onclick="clearStorage()">Clear List</button>
+</div>
+
+<!-- ✅ TABLE -->
+<div class="container">
+  <h2>Your Items</h2>
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>SNo</th>
+        <th>Item Title</th>
+        <th>Item Description</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<!-- ✅ JS -->
+<script>
+
+function getAndUpdate() {
+  let tit = document.getElementById('title').value;
+  let desc = document.getElementById('description').value;
+
+  if (localStorage.getItem('itemsJson') == null) {
+    itemJsonArray = [];
+  } else {
+    itemJsonArray = JSON.parse(localStorage.getItem('itemsJson'));
+  }
+
+  itemJsonArray.push([tit, desc]);
+  localStorage.setItem('itemsJson', JSON.stringify(itemJsonArray));
+
+  update();
+}
+
+function update() {
+  let tableBody = document.getElementById('tableBody');
+  let str = "";
+
+  if (localStorage.getItem('itemsJson') == null) {
+    itemJsonArray = [];
+  } else {
+    itemJsonArray = JSON.parse(localStorage.getItem('itemsJson'));
+  }
+
+  itemJsonArray.forEach((element, index) => {
+    str += `
+      <tr>
+        <th>${index + 1}</th>
+        <td>${element[0]}</td>
+        <td>${element[1]}</td>
+        <td>
+          <button class="btn btn-danger btn-sm" onclick="deleteItem(${index})">Delete</button>
+        </td>
+      </tr>`;
+  });
+
+  tableBody.innerHTML = str;
+}
+
+function deleteItem(index) {
+  let itemJsonArray = JSON.parse(localStorage.getItem('itemsJson'));
+  itemJsonArray.splice(index, 1);
+  localStorage.setItem('itemsJson', JSON.stringify(itemJsonArray));
+  update();
+}
+
+function clearStorage() {
+  if (confirm("Do you really want to clear all items?")) {
+    localStorage.clear();
+    update();
+  }
+}
+
+document.getElementById('add').addEventListener('click', getAndUpdate);
+
+// run once when page loads
+update();
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
